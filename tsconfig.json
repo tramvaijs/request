@@ -3,6 +3,7 @@
         "node_modules",
         "bin",
         "lib",
+        "type-tests",
         "**/*.spec.ts"
     ],
     "compilerOptions": {

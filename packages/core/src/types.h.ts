@@ -21,14 +21,14 @@ export interface Next {
     (newState?: Partial<ContextState>): void;
 }
 
-export interface MakeRequestResult<T extends Response = any> extends Promise<T> {
+export interface MakeRequestResult<T = Response> extends Promise<T> {
     getState: () => ContextState;
     getInternalMeta: Context['getInternalMeta'];
     getExternalMeta: Context['getExternalMeta'];
 }
 
 export interface MakeRequest {
-    <T = any>(request: Request): MakeRequestResult<T>;
+    <T = Response>(request: Request): MakeRequestResult<T>;
 }
 
 export interface Handler {

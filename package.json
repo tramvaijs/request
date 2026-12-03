@@ -9,6 +9,9 @@
   ],
   "scripts": {
     "test": "jest --coverage",
+    "typecheck": "tsc --noEmit -p tsconfig.json && tsc --noEmit -p type-tests/tsconfig.json",
+    "typecheck:main": "tsc --noEmit -p tsconfig.json",
+    "typecheck:types": "tsc --noEmit -p type-tests/tsconfig.json",
     "size": "size-limit",
     "bootstrap": "yarn --frozen-lockfile",
     "build": "lerna run prepack",
@@ -31,6 +34,7 @@
     "@tramvai/build": "^2.6.11",
     "@types/jest": "^28.0.0",
     "@types/node": "^18.0.0",
+    "expect-type": "^0.19.0",
     "fast-glob": "^3.2.11",
     "fs-extra": "^10.0.1",
     "jest": "^28.0.0",
