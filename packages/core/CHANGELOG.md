@@ -3,6 +3,17 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+# [0.11.0](https://github.com/Tinkoff/tinkoff-request/compare/@tinkoff/request-core@0.10.0...@tinkoff/request-core@0.11.0) (2026-12-04)
+
+
+### Features
+
+* **core:** default MakeRequest response type to Response instead of any ([7c445f3](https://github.com/Tinkoff/tinkoff-request/commit/7c445f34bb18e9c7747bafc866e0c655d4b8a42a))
+
+
+
+
+
 # 0.10.0 (2023-12-06)
 
 

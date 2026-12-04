@@ -3,6 +3,14 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [0.10.4](https://github.com/Tinkoff/tinkoff-request/compare/@tinkoff/request-plugin-cache-deduplicate@0.10.3...@tinkoff/request-plugin-cache-deduplicate@0.10.4) (2026-12-04)
+
+**Note:** Version bump only for package @tinkoff/request-plugin-cache-deduplicate
+
+
+
+
+
 ## [0.10.3](https://github.com/Tinkoff/tinkoff-request/compare/@tinkoff/request-plugin-cache-deduplicate@0.10.2...@tinkoff/request-plugin-cache-deduplicate@0.10.3) (2025-02-14)
 
 

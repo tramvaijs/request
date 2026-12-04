@@ -3,6 +3,14 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [0.5.1](https://github.com/Tinkoff/tinkoff-request/compare/@tinkoff/request-plugin-circuit-breaker@0.5.0...@tinkoff/request-plugin-circuit-breaker@0.5.1) (2026-12-04)
+
+**Note:** Version bump only for package @tinkoff/request-plugin-circuit-breaker
+
+
+
+
+
 # [0.5.0](https://github.com/Tinkoff/tinkoff-request/compare/@tinkoff/request-plugin-circuit-breaker@0.4.2...@tinkoff/request-plugin-circuit-breaker@0.5.0) (2025-09-19)
 
 

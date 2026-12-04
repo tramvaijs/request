@@ -3,6 +3,14 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [0.12.1](https://github.com/Tinkoff/tinkoff-request/compare/@tinkoff/request-plugin-cache-fallback@0.12.0...@tinkoff/request-plugin-cache-fallback@0.12.1) (2026-12-04)
+
+**Note:** Version bump only for package @tinkoff/request-plugin-cache-fallback
+
+
+
+
+
 # [0.12.0](https://github.com/Tinkoff/tinkoff-request/compare/@tinkoff/request-plugin-cache-fallback@0.11.4...@tinkoff/request-plugin-cache-fallback@0.12.0) (2025-09-19)
 
 
