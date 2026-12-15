@@ -167,12 +167,15 @@ export default ({
             let formHeaders;
 
             if (attaches.length) {
-                body = createForm(payload, isBrowser ? attaches : []);
-
-                formHeaders = body.getHeaders && body.getHeaders();
+                // Content-Type is not set here on purpose: fetch generates the multipart boundary
+                // and adds the header itself
+                body = createForm(payload, attaches);
             } else {
                 const contentType = propOr(type, type, REQUEST_TYPES);
-                formHeaders = contentType ? { 'Content-type': contentType } : {};
+                // header names are case-insensitive, but the object spread below is not: without this
+                // check fetch gets both `Content-type` and a user's `Content-Type` and joins their values
+                const hasContentType = Object.keys(headers || {}).some((name) => name.toLowerCase() === 'content-type');
+                formHeaders = contentType && !hasContentType ? { 'Content-type': contentType } : {};
 
                 if (!noBody) {
                     body = serialize(type, payload, querySerializer);

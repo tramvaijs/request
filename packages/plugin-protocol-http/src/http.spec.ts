@@ -129,9 +129,6 @@ describe('plugins/http', () => {
             { name: 'file1' },
             { name: 'file2' },
             Object.assign(new Blob(), {
-                on: () => {},
-                pause: () => {},
-                resume: () => {},
                 name: 'file3',
             }),
         ];
@@ -167,7 +164,45 @@ describe('plugins/http', () => {
         await new Promise((res) => {
             next.mockImplementation(res);
         });
+
+        expect(fetch).toHaveBeenCalledTimes(2);
+        for (const [, options] of fetch.mock.calls) {
+            expect(options.body.get('key')).toBe('value');
+            expect(options.body.get('file').name).toBe('file3');
+            expect(options.headers).toEqual({});
+        }
     });
+
+    it.each(['Content-Type', 'content-type'])(
+        'request with %s header does not also send Content-Type of the request type',
+        async (headerName) => {
+            (fetch as any).mockReturnValueOnce(createResponse({ a: 3 }));
+
+            plugin.init!(
+                new Context({
+                    request: {
+                        url: 'test',
+                        httpMethod: 'post',
+                        payload: { a: 1 },
+                        headers: { [headerName]: 'application/json' },
+                    },
+                }),
+                next,
+                null as any
+            );
+
+            expect(fetch).toHaveBeenLastCalledWith(
+                'http://test',
+                expect.objectContaining({
+                    headers: { [headerName]: 'application/json' },
+                })
+            );
+
+            await new Promise((res) => {
+                next.mockImplementation(res);
+            });
+        }
+    );
 
     it('error request', async () => {
         const body = { a: '1', b: 2 };

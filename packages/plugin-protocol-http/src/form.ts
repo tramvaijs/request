@@ -3,9 +3,9 @@ import eachObj from '@tinkoff/utils/object/each';
 import isArray from '@tinkoff/utils/is/array';
 import isNil from '@tinkoff/utils/is/nil';
 
-import FormData from 'form-data';
+import { FormData } from './fetch';
 
-export default (payload, attaches = []) => {
+export default (payload: Record<string, any> | undefined, attaches: any[] = []) => {
     const form = new FormData();
 
     const setField = (value, name) => {
@@ -23,11 +23,11 @@ export default (payload, attaches = []) => {
     eachObj(setField, payload);
 
     attaches.forEach((file) => {
-        if (!(file instanceof window.Blob)) {
+        if (!(file instanceof Blob)) {
             return;
         }
 
-        const fileUploadName = (file as any).uploadName || (file as any).name;
+        const fileUploadName = (file as any).uploadName || (file as any).name || 'blob';
         const fileFieldName = (file as any).fieldName || 'file';
 
         form.append(fileFieldName, file, encodeURIComponent(fileUploadName));
