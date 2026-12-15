@@ -24,7 +24,7 @@ Uses native nodejs fetch.
 - `type`: string [='form'] - type of the request, [see](#request-type)
 - `responseType`: string - defines type of the response (used for response parsing)
 - `payload`: object - request payload, sends as body
-- `attaches`: array - attached files
+- `attaches`: array of `Blob` or `File` objects - attached files
 - `timeout`: number - timeout in ms
 - `credentials`: string - configure credentials type, [see](#request-credentials)
 - `abortPromise`: Promise - if passed promise resolves, request get aborted with the result of promise
@@ -39,6 +39,7 @@ Might be one of:
 - `form` - payload will serialized as query-string
 - `form-data` - same as `form`
 - `urlencoded` - same as `form`
+- `multipart/form-data` - pass a ready-made `FormData` as `payload`; fetch sets the multipart boundary automatically
 
 For any different value payload will be passed as is.
 
@@ -149,9 +150,31 @@ const makeRequest = request([
 
 makeRequest({
   url: 'https://example.com/uploadFile',
-  method: 'POST',
+  httpMethod: 'POST',
   payload: {},
   // put your files here, no need to add them to the FormData it will be done internally
   attaches: [fileBlob],
 })
 ```
+
+When using `attaches`, the plugin creates a multipart form from `payload` and the attached files in both Node.js and browsers. Do not set `Content-Type` manually: fetch adds it with the correct boundary.
+
+To send a ready-made, use `FormData` from `@tinkoff/request-plugin-protocol-http` in nodejs (or native in browser).
+
+```typescript
+import { FormData } from '@tinkoff/request-plugin-protocol-http';
+import { Blob } from 'node:buffer';
+
+const payload = new FormData();
+payload.append('description', 'example');
+payload.append('file', new Blob(['hello'], { type: 'text/plain' }), 'hello.txt');
+
+makeRequest({
+  url: 'https://example.com/uploadFile',
+  httpMethod: 'POST',
+  type: 'multipart/form-data',
+  payload,
+});
+```
+
+The `form-data` request type remains an alias for URL encoding. The npm package `form-data` is not compatible with undici fetch; use the `FormData` shown above.

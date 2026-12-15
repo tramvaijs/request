@@ -21,9 +21,9 @@ const fetch = (...args) => {
     return glob.fetch(...args);
 };
 
-const { Headers, Request, Response } = glob;
+const { Headers, Request, Response, FormData } = glob;
 
 class HttpAgent {}
 class HttpsAgent {}
 
-export { fetch, Headers, Request, Response, HttpAgent, HttpsAgent};
+export { fetch, Headers, Request, Response, FormData, HttpAgent, HttpsAgent };
