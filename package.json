@@ -9,6 +9,7 @@
   ],
   "scripts": {
     "test": "jest --coverage",
+    "test:memory": "node --expose-gc node_modules/jest/bin/jest.js --runInBand --runTestsByPath packages/plugin-protocol-http/src/http.memory.spec.ts packages/plugin-protocol-http/src/http.undici.spec.ts",
     "typecheck": "tsc --noEmit -p tsconfig.json && tsc --noEmit -p type-tests/tsconfig.json",
     "typecheck:main": "tsc --noEmit -p tsconfig.json",
     "typecheck:types": "tsc --noEmit -p type-tests/tsconfig.json",

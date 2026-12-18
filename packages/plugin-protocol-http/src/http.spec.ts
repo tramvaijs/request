@@ -10,7 +10,7 @@ jest.mock('undici', () => {
 import { Context, Status } from '@tinkoff/request-core';
 import http from './http';
 import https from 'https';
-import { Agent, EnvHttpProxyAgent } from 'undici';
+import { Agent, EnvHttpProxyAgent, Response as UndiciResponse } from 'undici';
 
 const plugin = http();
 const next = jest.fn();
@@ -118,6 +118,123 @@ describe('plugins/http', () => {
         await new Promise((res) => {
             next.mockImplementation(res);
         });
+    });
+
+    const supportedResponseTypes = 'json, text, arrayBuffer, bytes, blob, formData';
+
+    it.each(['', 'ok', 'status', 'headers', 'body', 'toString'])(
+        'request with unsupported responseType %s fails before it is sent',
+        async (responseType) => {
+            const done = new Promise((res) => {
+                next.mockImplementation(res);
+
+                plugin.init!(new Context({ request: { url: 'test', responseType } }), next, null as any);
+            });
+
+            await done;
+
+            expect(fetch).not.toHaveBeenCalled();
+            expect(next).toHaveBeenCalledTimes(1);
+
+            const { status, error } = next.mock.calls[0][0];
+
+            expect(status).toBe(Status.ERROR);
+            expect(error).toBeInstanceOf(TypeError);
+            expect(error.message).toBe(
+                `Unsupported responseType "${responseType}". Expected one of: ${supportedResponseTypes}`
+            );
+        }
+    );
+
+    const responseReaders: [string, (value: any) => void][] = [
+        ['json', (value) => expect(value).toEqual({ a: 3 })],
+        ['text', (value) => expect(value).toBe(JSON.stringify({ a: 3 }))],
+        ['arrayBuffer', (value) => expect(value).toBeInstanceOf(ArrayBuffer)],
+        ['blob', (value) => expect(value).toBeInstanceOf(Blob)],
+    ];
+
+    it.each(responseReaders)('request with responseType %s reads the body with it', async (responseType, assert) => {
+        const mockResponse = await createResponse({ a: 3 });
+
+        (fetch as any).mockReturnValueOnce(Promise.resolve(mockResponse));
+
+        plugin.init!(new Context({ request: { url: 'test', responseType } }), next, null as any);
+
+        await new Promise((res) => {
+            next.mockImplementation(res);
+        });
+
+        const { response } = next.mock.calls[next.mock.calls.length - 1][0];
+
+        expect(next).toHaveBeenLastCalledWith({ status: Status.COMPLETE, response: expect.anything() });
+        expect(mockResponse.bodyUsed).toBe(true);
+        assert(response);
+    });
+
+    it('reads bytes as a Uint8Array without decoding binary data', async () => {
+        const bytes = new Uint8Array([0, 128, 255]);
+        const response = new UndiciResponse(bytes);
+        fetch.mockResolvedValueOnce(response);
+
+        const result = await new Promise((resolve) => {
+            plugin.init!(new Context({ request: { url: 'test', responseType: 'bytes' } }), resolve, null as any);
+        });
+        expect(result).toEqual({ status: Status.COMPLETE, response: bytes });
+        expect(response.bodyUsed).toBe(true);
+    });
+
+    it('request with responseType formData reads the body with it', async () => {
+        const form = new FormData();
+        form.append('a', '3');
+        const mockResponse = new Response(form);
+
+        (fetch as any).mockReturnValueOnce(Promise.resolve(mockResponse));
+
+        plugin.init!(new Context({ request: { url: 'test', responseType: 'formData' } }), next, null as any);
+
+        await new Promise((res) => {
+            next.mockImplementation(res);
+        });
+
+        const { response } = next.mock.calls[next.mock.calls.length - 1][0];
+
+        expect(mockResponse.bodyUsed).toBe(true);
+        expect(Array.from(response.entries())).toEqual([['a', '3']]);
+    });
+
+    it('request with responseType missing on the response falls back to the default parsing', async () => {
+        // as in incomplete fetch polyfills
+        const mockResponse = await createResponse({ a: 3 }, { headers: { 'content-type': 'application/json' } });
+        Object.defineProperty(mockResponse, 'arrayBuffer', { value: undefined });
+
+        (fetch as any).mockReturnValueOnce(Promise.resolve(mockResponse));
+
+        plugin.init!(new Context({ request: { url: 'test', responseType: 'arrayBuffer' } }), next, null as any);
+
+        await new Promise((res) => {
+            next.mockImplementation(res);
+        });
+
+        expect(next).toHaveBeenLastCalledWith({ status: Status.COMPLETE, response: { a: 3 } });
+        expect(mockResponse.bodyUsed).toBe(true);
+    });
+
+    it('cancels the response body when it could not be read', async () => {
+        // headers that are not a Headers instance, so parsing fails before the body is read
+        const mockResponse = new Response('response body');
+        Object.defineProperty(mockResponse, 'headers', { value: {} });
+
+        (fetch as any).mockReturnValueOnce(Promise.resolve(mockResponse));
+
+        plugin.init!(new Context({ request: { url: 'test' } }), next, null as any);
+
+        await new Promise((res) => {
+            next.mockImplementation(res);
+        });
+
+        expect(next).toHaveBeenLastCalledWith({ status: Status.ERROR, error: expect.any(TypeError) });
+        // a body left unread would still return its data here; a cancelled one reads as empty
+        await expect(mockResponse.body.getReader().read()).resolves.toEqual({ done: true, value: undefined });
     });
 
     it('request attaches', async () => {

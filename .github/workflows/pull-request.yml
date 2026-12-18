@@ -29,6 +29,9 @@ jobs:
       - name: Test packages
         run: yarn test
 
+      - name: Test memory
+        run: yarn test:memory
+
   size:
     runs-on: ubuntu-latest
     env:
