@@ -22,7 +22,7 @@ Uses native nodejs fetch.
 - `queryNoCache`: object - query which wont be used in generating cache key
 - `headers`: object - request headers
 - `type`: string [='form'] - type of the request, [see](#request-type)
-- `responseType`: string - defines type of the response (used for response parsing)
+- `responseType`: 'json' | 'text' | 'arrayBuffer' | 'bytes' | 'blob' | 'formData' - method used to read the response body. If omitted or the runtime lacks the selected method, the body is parsed by `Content-Type`: JSON as an object, `application/octet-stream` as `ArrayBuffer`, anything else as text. Any other value fails the request before it is sent
 - `payload`: object - request payload, sends as body
 - `attaches`: array of `Blob` or `File` objects - attached files
 - `timeout`: number - timeout in ms

@@ -5,7 +5,7 @@ import { addQuery, normalizeUrl } from '@tinkoff/request-url-utils';
 
 import { fetch, HttpAgent, HttpsAgent } from './fetch';
 import { serialize } from './serialize';
-import { PROTOCOL_HTTP, REQUEST_TYPES, HttpMethods } from './constants';
+import { PROTOCOL_HTTP, REQUEST_TYPES, RESPONSE_TYPES, HttpMethods } from './constants';
 import parse from './parse';
 import createForm from './form';
 import { TimeoutError, AbortError, HttpRequestError } from './errors';
@@ -157,6 +157,17 @@ export default ({
                 duplex,
             } = context.getRequest();
 
+            if (responseType !== undefined && !RESPONSE_TYPES.includes(responseType)) {
+                // validated before the request is sent: an unknown value would fail only after the
+                // response arrived, leaving its body unread on the connection
+                return next({
+                    status: Status.ERROR,
+                    error: new TypeError(
+                        `Unsupported responseType "${responseType}". Expected one of: ${RESPONSE_TYPES.join(', ')}`
+                    ),
+                });
+            }
+
             let ended = false;
             // should be uppercased by spec
             // https://fetch.spec.whatwg.org/#concept-method-normalize
@@ -265,7 +276,9 @@ export default ({
                         response,
                     });
 
-                    if (response[responseType]) {
+                    // `responseType` is validated above, so here it is either unset or a body-reading method;
+                    // if the response has no such method, the body is parsed by Content-Type as usual
+                    if (responseType && response[responseType]) {
                         return response[responseType]();
                     }
 
@@ -288,6 +301,13 @@ export default ({
                     });
                 })
                 .catch((err) => {
+                    // reading has never started, so the body is still holding the connection: release it
+                    if (response && response.body && !response.bodyUsed) {
+                        try {
+                            response.body.cancel().catch(() => {});
+                        } catch (_err) {}
+                    }
+
                     if (ended) {
                         return;
                     }
