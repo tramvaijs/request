@@ -18,3 +18,5 @@ export const REQUEST_TYPES = {
     'form-data': 'application/x-www-form-urlencoded',
     'multipart/form-data': '',
 };
+
+export const RESPONSE_TYPES = ['json', 'text', 'arrayBuffer', 'bytes', 'blob', 'formData'];
