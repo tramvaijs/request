@@ -77,7 +77,7 @@ Uses native nodejs fetch.</p>
 <li><code>queryNoCache</code>: object - query which wont be used in generating cache key</li>
 <li><code>headers</code>: object - request headers</li>
 <li><code>type</code>: string [='form'] - type of the request, <a href="#request-type">see</a></li>
-<li><code>responseType</code>: string - defines type of the response (used for response parsing)</li>
+<li><code>responseType</code>: 'json' | 'text' | 'arrayBuffer' | 'bytes' | 'blob' | 'formData' - method used to read the response body. If omitted or the runtime lacks the selected method, the body is parsed by <code>Content-Type</code>: JSON as an object, <code>application/octet-stream</code> as <code>ArrayBuffer</code>, anything else as text. Any other value fails the request before it is sent</li>
 <li><code>payload</code>: object - request payload, sends as body</li>
 <li><code>attaches</code>: array of <code>Blob</code> or <code>File</code> objects - attached files</li>
 <li><code>timeout</code>: number - timeout in ms</li>
