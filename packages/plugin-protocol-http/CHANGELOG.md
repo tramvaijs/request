@@ -3,6 +3,17 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [0.18.3](https://github.com/Tinkoff/tinkoff-request/compare/@tinkoff/request-plugin-protocol-http@0.18.2...@tinkoff/request-plugin-protocol-http@0.18.3) (2026-12-21)
+
+
+### Bug Fixes
+
+* memory leak with fetch body ([90aefde](https://github.com/Tinkoff/tinkoff-request/commit/90aefdee413a0b21771685b53416526cb58209b7))
+
+
+
+
+
 ## [0.18.2](https://github.com/Tinkoff/tinkoff-request/compare/@tinkoff/request-plugin-protocol-http@0.18.1...@tinkoff/request-plugin-protocol-http@0.18.2) (2026-12-16)
 
 

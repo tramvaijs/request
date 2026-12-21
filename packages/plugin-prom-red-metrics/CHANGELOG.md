@@ -3,6 +3,14 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [0.3.14](https://github.com/Tinkoff/tinkoff-request/compare/@tinkoff/request-plugin-prom-red-metrics@0.3.13...@tinkoff/request-plugin-prom-red-metrics@0.3.14) (2026-12-21)
+
+**Note:** Version bump only for package @tinkoff/request-plugin-prom-red-metrics
+
+
+
+
+
 ## [0.3.13](https://github.com/Tinkoff/tinkoff-request/compare/@tinkoff/request-plugin-prom-red-metrics@0.3.12...@tinkoff/request-plugin-prom-red-metrics@0.3.13) (2026-12-16)
 
 **Note:** Version bump only for package @tinkoff/request-plugin-prom-red-metrics
